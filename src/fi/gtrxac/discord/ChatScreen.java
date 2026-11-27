@@ -58,7 +58,7 @@ public class ChatScreen extends ListScreen implements CommandListener {
         this(channel, null, 0, 0);
     }
 
-    public ChatScreen(Channel channel, String paginationType, long paginationMessage, int newPage) {
+    public ChatScreen(Channel channel, String paginationType, long paginationMessageId, int newPage) {
         super(0, Fonts.height/4);
         setTitle(channel.name);
 
@@ -67,10 +67,10 @@ public class ChatScreen extends ListScreen implements CommandListener {
         setCommandListener(this);
         addCommand(new Command("Back", Command.BACK, CMD_BACK));
 
-        fetchMessages(paginationType, paginationMessage, newPage, true);
+        fetchMessages(paginationType, paginationMessageId, newPage, true);
     }
 
-    public void fetchMessages(String paginationType, long paginationMessage, int newPage, boolean showLoadingAnimation) {
+    public void fetchMessages(String paginationType, long paginationMessageId, int newPage, boolean showLoadingAnimation) {
         removeCommand(sendCommand);
         removeCommand(replyCommand);
         removeCommand(refreshCommand);
@@ -86,7 +86,7 @@ public class ChatScreen extends ListScreen implements CommandListener {
         HTTPThread h = new HTTPThread(HTTPThread.ACTION_FETCH_MESSAGES, this);
         h.channel = channel;
         h.paginationType = paginationType;
-        h.paginationMessage = paginationMessage;
+        h.paginationMessageId = paginationMessageId;
         h.newPage = newPage;
         h.start();
 

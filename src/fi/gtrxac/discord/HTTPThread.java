@@ -35,9 +35,9 @@ public class HTTPThread extends Thread {
     public Channel channel;
     public String message;
     public String paginationType;
-    public long paginationMessage;
+    public long paginationMessageId;
     public int newPage;
-	public long recipientMessage;
+	public long recipientMessageId;
 	public boolean sendPing;
     public IconRequest iconRequest;
 	public Attachment attachment;
@@ -341,7 +341,7 @@ public class HTTPThread extends Thread {
         ChatScreen chatScreen = (ChatScreen) callerScreen;
 
         try {
-            String url = createFetchMessagesUrl(channel.id, paginationType, paginationMessage);
+            String url = createFetchMessagesUrl(channel.id, paginationType, paginationMessageId);
             JSONArray messagesJson = (JSONArray) acc.fetchJSON(url);
 
             chatScreen.page = newPage;
@@ -350,13 +350,13 @@ public class HTTPThread extends Thread {
             if ("after".equals(paginationType)) {
                 // If we loaded a non-full page of messages and the anchor
                 // message is still visible, scroll to it, else scroll to top.
-                if (!chatScreen.jumpToMessage(paginationMessage)) {
+                if (!chatScreen.jumpToMessage(paginationMessageId)) {
                     chatScreen.setHighlightedIndex(0);
                 }
             }
             else if ("around".equals(paginationType)) {
                 // Scroll to the anchor message that we jumped to
-                chatScreen.jumpToMessage(paginationMessage);
+                chatScreen.jumpToMessage(paginationMessageId);
             }
             else {
                 // "before" or not specified -> Scroll to bottom
@@ -374,7 +374,7 @@ public class HTTPThread extends Thread {
         }
     }
 
-    private String createFetchMessagesUrl(long channelID, String paginationType, long paginationMessage) {
+    private String createFetchMessagesUrl(long channelID, String paginationType, long paginationMessageId) {
         StringBuffer url = new StringBuffer()
             .append("/channels/")
             .append(channel.id)
@@ -384,7 +384,7 @@ public class HTTPThread extends Thread {
 
         if (paginationType != null) {
             url.append('?').append(paginationType)
-                .append('=').append(paginationMessage);
+                .append('=').append(paginationMessageId);
 
             hasParameter = true;
         }
@@ -405,7 +405,7 @@ public class HTTPThread extends Thread {
 
         try {
             chatScreen.setBannerText("Sending message");
-            acc.sendMessage(channel, message, recipientMessage, sendPing);
+            acc.sendMessage(channel, message, recipientMessageId, sendPing);
 
             chatScreen.messageDraft = "";
         }

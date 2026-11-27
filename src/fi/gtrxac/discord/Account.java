@@ -413,7 +413,7 @@ public class Account {
     /**
      * Send a message to a channel. Returns the created message.
      */
-    public Message sendMessage(Channel channel, String content, long recipientMessage, boolean mention) throws DiscordException {
+    public Message sendMessage(Channel channel, String content, long recipientMessageId, boolean mention) throws DiscordException {
         boolean isDM = (channel instanceof DMChannel);
 
         JSONObject body = new JSONObject();
@@ -423,9 +423,9 @@ public class Account {
         body.put("tts", false);
 
         // Reply
-        if (recipientMessage != 0) {
+        if (recipientMessageId != 0) {
             JSONObject ref = new JSONObject();
-            ref.put("message_id", Long.toString(recipientMessage));
+            ref.put("message_id", Long.toString(recipientMessageId));
             body.put("message_reference", ref);
 
             if (!mention && !isDM) {
