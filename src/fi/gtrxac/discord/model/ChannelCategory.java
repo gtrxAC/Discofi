@@ -19,7 +19,7 @@ public class ChannelCategory {
         this.children = new Vector();
     }
 
-    public ChannelCategory(DataInputStream saveDataStream) throws IOException {
+    public ChannelCategory(DataInputStream saveDataStream, int saveDataVersion) throws IOException {
         boolean isDefaultCategory = saveDataStream.readBoolean();
 
         if (!isDefaultCategory) {
@@ -31,7 +31,7 @@ public class ChannelCategory {
         children = new Vector(numChildren);
 
         for (int i = 0; i < numChildren; i++) {
-            children.addElement(new Channel(saveDataStream));
+            children.addElement(new Channel(saveDataStream, saveDataVersion));
         }
     }
 

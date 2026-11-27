@@ -26,7 +26,8 @@ public class Account {
     public static final int VERSION_ADDED_CHANNEL_CACHE = 2;
     public static final int VERSION_ADDED_CDN_URL = 3;
     public static final int VERSION_ADDED_MEDIA_PROXY_URL = 4;
-    public static final int VERSION_CURRENT = 4;
+    public static final int VERSION_REMOVED_HASHTAG_FROM_CHANNELS = 5;
+    public static final int VERSION_CURRENT = 5;
 
     public static final String DEFAULT_CDN_PROXY_URL = "http://cdn.gtrxac.fi";
     public static final String DEFAULT_MEDIA_PROXY_URL = "http://media.discordapp.net";
@@ -77,7 +78,7 @@ public class Account {
         }
 
         if (version >= VERSION_ADDED_CHANNEL_CACHE) {
-            channelCache.readSaveData(saveDataStream);
+            channelCache.readSaveData(saveDataStream, version);
         }
 
         if (version >= VERSION_ADDED_CDN_URL) {

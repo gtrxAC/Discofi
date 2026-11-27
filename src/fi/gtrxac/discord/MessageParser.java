@@ -116,7 +116,7 @@ public class MessageParser {
             Channel channel = acc.channelCache.getChannelByID(0, id);
 
             if (channel != null) {
-                outputContent.append(channel.name);
+                outputContent.append(channel.getNameForMention());
                 return true;
             }
         }

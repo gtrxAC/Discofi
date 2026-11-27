@@ -60,7 +60,7 @@ public class ChatScreen extends ListScreen implements CommandListener {
 
     public ChatScreen(Channel channel, String paginationType, long paginationMessageId, int newPage) {
         super(0, Fonts.height/4);
-        setTitle(channel.name);
+        setTitle(channel.getNameForTitle());
 
         this.channel = channel;
 

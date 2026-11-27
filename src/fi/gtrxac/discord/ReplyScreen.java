@@ -18,7 +18,7 @@ public class ReplyScreen extends ListScreen implements CommandListener {
 
     public ReplyScreen(Channel channel, Message replyTarget, String messageDraft) {
         super();
-        String title = "Message " + channel.name;
+        String title = "Message " + channel.getNameForTitle();
         setTitle(title);
 
         this.channel = channel;

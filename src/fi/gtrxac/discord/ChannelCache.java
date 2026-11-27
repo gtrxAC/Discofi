@@ -17,7 +17,7 @@ public class ChannelCache extends LRUCache {
         super(CACHE_SIZE);
     }
 
-    public void readSaveData(DataInputStream saveDataStream) throws IOException {
+    public void readSaveData(DataInputStream saveDataStream, int saveDataVersion) throws IOException {
         cache.clear();
 
         int numEntries = saveDataStream.readInt();
@@ -30,7 +30,7 @@ public class ChannelCache extends LRUCache {
             Vector categories = new Vector(numCategories);
 
             for (int j = 0; j < numCategories; j++) {
-                ChannelCategory category = new ChannelCategory(saveDataStream);
+                ChannelCategory category = new ChannelCategory(saveDataStream, saveDataVersion);
                 categories.addElement(category);
             }
 
