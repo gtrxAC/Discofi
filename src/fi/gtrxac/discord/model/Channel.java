@@ -14,14 +14,14 @@ public class Channel {
     public static final int TYPE_GUILD_FORUM = 15;
     public static final int TYPE_GUILD_MEDIA = 16;
 
-    public String id;
+    public long id;
     public String name;
     public int type;
 
     public Channel() {}
 
     public Channel(JSONObject data) {
-        id = data.getString("id");
+        id = Long.parseLong(data.getString("id"));
         type = data.getInt("type", 0);
         name = data.getString("name", null);
 
@@ -29,13 +29,13 @@ public class Channel {
     }
 
     public Channel(DataInputStream saveDataStream) throws IOException {
-        id = Long.toString(saveDataStream.readLong());
+        id = saveDataStream.readLong();
         type = saveDataStream.readUnsignedByte();
         name = saveDataStream.readUTF();
     }
 
     public void writeSaveData(DataOutputStream saveDataStream) throws IOException {
-        saveDataStream.writeLong(Long.parseLong(id));
+        saveDataStream.writeLong(id);
         saveDataStream.writeByte(type);
         saveDataStream.writeUTF(name);
     }

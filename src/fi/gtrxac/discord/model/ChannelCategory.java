@@ -5,13 +5,13 @@ import java.io.*;
 import cc.nnproject.json.*;
 
 public class ChannelCategory {
-    public String id;
+    public long id;
     public String name;
     public Vector children;
 
     public ChannelCategory(JSONObject data) {
         this(data.getString("name"));
-        this.id = data.getString("id");
+        this.id = Long.parseLong(data.getString("id"));
     }
 
     public ChannelCategory(String name) {
@@ -23,7 +23,7 @@ public class ChannelCategory {
         boolean isDefaultCategory = saveDataStream.readBoolean();
 
         if (!isDefaultCategory) {
-            id = Long.toString(saveDataStream.readLong());
+            id = saveDataStream.readLong();
             name = saveDataStream.readUTF();
         }
 
@@ -36,13 +36,13 @@ public class ChannelCategory {
     }
 
     public void writeSaveData(DataOutputStream saveDataStream) throws IOException {
-        if (id == null && name == null) {
+        if (id == 0 && name == null) {
             // default category without ID/name
             saveDataStream.writeBoolean(true);
         }
         else {
             saveDataStream.writeBoolean(false);
-            saveDataStream.writeLong(Long.parseLong(id));
+            saveDataStream.writeLong(id);
             saveDataStream.writeUTF(name);
         }
 
