@@ -4,7 +4,7 @@ import java.util.*;
 import fi.gtrxac.bluewap.ui.*;
 import fi.gtrxac.bluewap.http.*;
 import fi.gtrxac.bluewap.*;
-import fi.gtrxac.discord.model.*;
+import fi.gtrxac.discord.core.model.*;
 import cc.nnproject.json.*;
 import javax.microedition.lcdui.Image;
 import fi.gtrxac.discord.util.*;

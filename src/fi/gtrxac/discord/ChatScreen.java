@@ -1,7 +1,7 @@
 package fi.gtrxac.discord;
 
 import cc.nnproject.json.*;
-import fi.gtrxac.discord.model.*;
+import fi.gtrxac.discord.core.model.*;
 import fi.gtrxac.bluewap.ui.*;
 import fi.gtrxac.bluewap.*;
 import java.util.*;
