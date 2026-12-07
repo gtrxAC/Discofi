@@ -341,7 +341,9 @@ public class AppCanvas extends Canvas {
     }
 
     public static void showOptionsMenu() {
-        AppBase.pushScreen(new OptionsScreen(instance.remainingCommands));
+        if (instance.remainingCommands.size() > 0) {
+            AppBase.pushScreen(new OptionsScreen(instance.remainingCommands));
+        }
     }
 
     private void leftSoftkeyPressed() {
