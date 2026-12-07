@@ -343,7 +343,27 @@ public class MessageItem extends Item {
         if (message.replyAuthor != null && message.replyContent != null) {
             return message.replyContent;
         }
-        return "Message could not be loaded";
+
+        // Replies usually don't load in the inbox screen, so for a more user-friendly fallback,
+        // we show "Replied to you" if it replies to us.
+        return messageRepliesToActiveUser() ?
+            "Replied to you" : "Message could not be loaded";
+    }
+
+    private boolean messageRepliesToActiveUser() {
+        // We cannot get this info directly, but a close approximation is checking if it mentions us
+        // but doesn't have a mention tag for us.
+        try {
+            Account acc = Accounts.getActive();
+            String myIdString = Long.toString(acc.getUserID());
+
+            return message.mentions != null &&
+                message.mentions.get(myIdString) != null &&
+                message.content.indexOf("<@" + myIdString + ">") == -1;
+        }
+        catch (Exception e) {
+            return false;
+        }
     }
 
     public void itemSelected() {

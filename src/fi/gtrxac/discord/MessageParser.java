@@ -2,16 +2,19 @@ package fi.gtrxac.discord;
 
 import fi.gtrxac.discord.core.model.*;
 import cc.nnproject.json.*;
+import java.util.Hashtable;
 
 public class MessageParser {
     private JSONObject inputContentObject;
     private String inputContent;
+    private Hashtable inputMentions;
     private int readOffset;
     private StringBuffer outputContent; 
 
-    public MessageParser(JSONObject contentObject) {
+    public MessageParser(JSONObject contentObject, Hashtable mentions) {
         inputContentObject = contentObject;
         inputContent = contentObject.getString("content", null);
+        inputMentions = mentions;
         outputContent = new StringBuffer(); 
 
         if (inputContent == null) {
@@ -84,23 +87,12 @@ public class MessageParser {
      * On failure, return false.
      */
     private boolean parseUserMention(String userID) {
-        // From the mentions object, find the user that this ID belongs to
-        try {
-            JSONArray mentions = inputContentObject.getArray("mentions");
+        String mentionName = (String) inputMentions.get(userID);
 
-            for (int i = 0; i < mentions.size(); i++) {
-                JSONObject mention = mentions.getObject(i);
-                String mentionID = mention.getString("id", null);
-
-                if (userID.equals(mentionID)) {
-                    String mentionName = mention.getString("username", "unknown");
-
-                    outputContent.append("@").append(mentionName);
-                    return true;
-                }
-            }
+        if (mentionName != null) {
+            outputContent.append("@").append(mentionName);
+            return true;
         }
-        catch (JSONException e) {}
 
         if (!isValidID(userID)) return false;
         

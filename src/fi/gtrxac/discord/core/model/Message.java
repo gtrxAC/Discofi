@@ -34,6 +34,7 @@ public class Message {
     public boolean showAuthor;
     public String timestamp;
     public Vector attachments;
+    public Hashtable mentions;
     public long channelID;
 
     public boolean isStatus;
@@ -59,6 +60,7 @@ public class Message {
             content = parseStatusMessage(contentObject, type);
         }
         else {
+            parseMentions(contentObject);
             content = parseContent(contentObject);
             parseReply(type, contentObject);
             parseAttachments(contentObject);
@@ -84,7 +86,7 @@ public class Message {
 
     private String parseContent(JSONObject contentObject) {
         try {
-            MessageParser parser = new MessageParser(contentObject);
+            MessageParser parser = new MessageParser(contentObject, mentions);
             return parser.parse();
         }
         catch (Exception e) {
@@ -184,6 +186,27 @@ public class Message {
                 attachments.addElement(attachment);
             }
             catch (Exception e) {}
+        }
+    }
+
+    private void parseMentions(JSONObject data) {
+        JSONArray mentionArray = data.getArray("mentions", null);
+        if (mentionArray == null) return;
+
+        for (int i = 0; i < mentionArray.size(); i++) {
+            try {
+                JSONObject mention = mentionArray.getObject(i);
+                User mentionedUser = new User(mention);
+                String id = Long.toString(mentionedUser.id);
+
+                if (mentions == null) {
+                    mentions = new Hashtable(3);
+                }
+                mentions.put(id, mentionedUser.name);
+            }
+            catch (Exception e) {
+                e.printStackTrace();
+            }
         }
     }
 
