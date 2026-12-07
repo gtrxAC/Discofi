@@ -365,6 +365,7 @@ public class ListScreen extends Screen implements Runnable {
             setHighlightedIndex(tappedItemIndex);
         }
 
+        startHoldForOptionsThread();
         AppBase.repaint();
     }
 
@@ -396,6 +397,8 @@ public class ListScreen extends Screen implements Runnable {
     }
     
     public void pointerReleased(int x, int y) {
+        stopHoldForOptionsThread();
+
         if (bannerText != null) y -= bannerHeight;
 
         if (usingScrollBar) {
@@ -438,6 +441,60 @@ public class ListScreen extends Screen implements Runnable {
             if (y - item.y < item.height) return i;
         }
         return -1;
+    }
+
+    // _________________________________________________________________________
+    //
+    //  "Hold for options menu" behavior
+    // _________________________________________________________________________
+    //
+
+    private HoldForOptionsThread currentHoldForOptionsThread;
+
+    private class HoldForOptionsThread extends Thread {
+        public boolean running = true;
+        public ListScreen owner;
+
+        public HoldForOptionsThread(ListScreen screen) {
+            owner = screen;
+        }
+
+        public void run() {
+            Util.sleep(500);
+
+            // This screen is still being shown and the pointer was held in place for 1 sec
+            if (running && ownerIsCurrentScreen() &&
+                AppCanvas.instance.isShown() && pointerWasTapped()) {
+
+                AppCanvas.consumePointerReleased = true;
+                AppCanvas.showOptionsMenu();
+            }
+        }
+
+        /**
+         * Check if the owner of this thread is the currently shown screen or
+         * the current tab in the currently shown TabbedListScreen.
+         */
+        private boolean ownerIsCurrentScreen() {
+            Screen current = AppBase.getCurrentScreen();
+            if (current == owner) return true;
+            if (!(current instanceof TabbedListScreen)) return false;
+
+            ListView currentTab = ((TabbedListScreen) current).getCurrentTab();
+            return (currentTab == owner);
+        }
+    }
+
+    private void startHoldForOptionsThread() {
+        stopHoldForOptionsThread();
+        currentHoldForOptionsThread = new HoldForOptionsThread(this);
+        currentHoldForOptionsThread.start();
+    }
+
+    private void stopHoldForOptionsThread() {
+        if (currentHoldForOptionsThread != null) {
+            currentHoldForOptionsThread.running = false;
+        }
     }
 
     // _________________________________________________________________________

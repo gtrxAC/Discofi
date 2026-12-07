@@ -289,7 +289,14 @@ public class AppCanvas extends Canvas {
         }
     }
 
+    public static boolean consumePointerReleased;
+
     protected void pointerReleased(int x, int y) {
+        if (consumePointerReleased) {
+            consumePointerReleased = false;
+            return;
+        }
+
         y -= getBaseY();
         if (softkeyAreaPressed && handleSoftkeyPress(x, y, true)) return;
 
@@ -333,9 +340,13 @@ public class AppCanvas extends Canvas {
         return true;
     }
 
+    public static void showOptionsMenu() {
+        AppBase.pushScreen(new OptionsScreen(instance.remainingCommands));
+    }
+
     private void leftSoftkeyPressed() {
         if (optionsCommandShown) {
-            AppBase.pushScreen(new OptionsScreen(remainingCommands));
+            showOptionsMenu();
         }
         else if (leftSideCommand != null) {
             runCommand(leftSideCommand);
