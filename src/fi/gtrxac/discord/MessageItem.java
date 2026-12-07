@@ -351,8 +351,8 @@ public class MessageItem extends Item {
     }
 
     private boolean messageRepliesToActiveUser() {
-        // We cannot get this info directly, but a close approximation is checking if it mentions us
-        // but doesn't have a mention tag for us.
+        // In the case of an unloaded reply, we cannot get this info directly. A close
+        // approximation is checking if it mentions us but doesn't have a mention tag for us.
         try {
             Account acc = Accounts.getActive();
             String myIdString = Long.toString(acc.getUserID());
