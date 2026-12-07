@@ -27,7 +27,6 @@ public class MessageItem extends Item {
     private static Font smallerBoldFont;
     private static Font smallerItalicFont;
     
-    private static String unloadedReplyText;
     private static int leftMargin;
     private static int avatarSize;
     public static int contentX;
@@ -57,7 +56,7 @@ public class MessageItem extends Item {
         // Author line
         if (message.showAuthor) {
             // Reply
-            if (message.isReply) {
+            if (message.replyType != Message.REPLY_NONE) {
                 // Lines connecting reply to message
                 drawReplyConnectorLines(g);
                 drawReplyOnScreen(g, highlighted);
@@ -143,7 +142,7 @@ public class MessageItem extends Item {
         // Message content
         g.setColor(Theme.replyContent);
         g.setFont(smallerItalicFont);
-        g.drawString(unloadedReplyText, x, y, 0);
+        g.drawString(displayedReplyContent, x, y, 0);
     }
 
     private void drawAvatar(Graphics g, User user, int x, int y, int size) {
@@ -254,12 +253,9 @@ public class MessageItem extends Item {
         calcAuthorHeight();
         calcTimestampAndAuthor();
 
-        if (!message.isReply) return;
+        if (message.replyType == Message.REPLY_NONE) return;
         calcReplyHeight();
-        calcUnloadedReplyContent();
         updateReplyImage();
-
-        if (message.replyAuthor == null) return;
         calcReplyContent();
     }
 
@@ -301,35 +297,29 @@ public class MessageItem extends Item {
         timestampY += replyHeight;
     }
 
-    private void calcUnloadedReplyContent() {
-        // Replies usually don't load in the inbox screen, so there we instead have "Replied to you"
-        String fullText = (App.getCurrentScreen() instanceof ChatScreen) ?
-            "Message could not be loaded" : "Replied to you";
-
-        unloadedReplyText = getDisplayedReplyContent(fullText, smallerItalicFont, 0);
-    }
-
     private void calcReplyContent() {
-        int replyAuthorRightMargin = Fonts.height/3;
-
         if (message.replyAuthor != null) {
+            int replyAuthorRightMargin = Fonts.height/3;
+
             displayedReplyAuthor = Util.stringToWidth(
                 message.replyAuthor.name, smallerBoldFont, contentWidth/2);
 
             replyAuthorWidth = smallerBoldFont.stringWidth(displayedReplyAuthor)
                 + replyAuthorRightMargin;
-
-            displayedReplyContent = getDisplayedReplyContent(
-                message.replyContent, smallerFont, replyAuthorWidth);
         }
+        else {
+            replyAuthorWidth = 0;
+        }
+
+        displayedReplyContent = getDisplayedReplyContent(replyAuthorWidth);
     }
 
-    private static String getDisplayedReplyContent(String text, Font font, int replyAuthorWidth) {
+    private String getDisplayedReplyContent(int replyAuthorWidth) {
         if (Settings.fontSize == Font.SIZE_SMALL) {
             // Small font size
             // -> replies are drawn to separate image to be downscaled
             // -> truncation not needed as the text is already cut off by image borders
-            return text;
+            return getReplyContent();
         }
         else {
             // Larger font size
@@ -337,11 +327,23 @@ public class MessageItem extends Item {
             // -> needs truncation so the text doesn't draw over the scrollbar
             int avatarAreaWidth = smallerFont.getHeight() + Fonts.height/3;
 
+            Font font = (message.replyAuthor != null) ? smallerFont : smallerItalicFont;
+
             int replyContentAvailableWidth =
                 contentWidth - avatarAreaWidth - replyAuthorWidth;
 
-            return Util.stringToWidth(text, font, replyContentAvailableWidth);
+            return Util.stringToWidth(getReplyContent(), font, replyContentAvailableWidth);
         }
+    }
+
+    private String getReplyContent() {
+        if (message.replyType == Message.REPLY_DELETED) {
+            return "Original message was deleted";
+        }
+        if (message.replyAuthor != null && message.replyContent != null) {
+            return message.replyContent;
+        }
+        return "Message could not be loaded";
     }
 
     public void itemSelected() {
