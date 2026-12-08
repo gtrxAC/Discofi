@@ -170,7 +170,6 @@ public class ListScreen extends Screen implements Runnable {
     }
 
     public void keyEvent(int keyCode, int gameAction) {
-        isTouching = false;
         showHighlight = true;
 
         if (items.size() == 0) return;
@@ -264,7 +263,6 @@ public class ListScreen extends Screen implements Runnable {
 
     // from discord j2me, modified
     private void makeSelectedItemVisible() {
-        if (isTouching) return;
         if (items.size() == 0) return;
 
         Item highlighted = (Item) items.elementAt(highlightedIndex);
@@ -293,6 +291,17 @@ public class ListScreen extends Screen implements Runnable {
         }
     }
 
+    private void setHighlightedIndex(int index, boolean makeVisible) {
+        if (index < 0 || index >= getItemCount()) {
+            throw new ArrayIndexOutOfBoundsException();
+        }
+        highlightedIndex = index;
+        recalcItems(0, false);
+        if (makeVisible) makeSelectedItemVisible();
+        highlightedItemChanged();
+        AppBase.repaint();
+    }
+
     // _________________________________________________________________________
     //
     //  Touch handling and kinetic scrolling
@@ -307,7 +316,6 @@ public class ListScreen extends Screen implements Runnable {
     private long lastPointerTime;
     private int lastPointerY;
 
-    private boolean isTouching;
     private boolean showHighlight;
     public boolean usingScrollBar;
     private int lastScrollBarY;
@@ -348,15 +356,12 @@ public class ListScreen extends Screen implements Runnable {
     }
 
     public void pointerPressed(int x, int y) {
-        isTouching = true;
-        showHighlight = true;
-
         if (bannerText != null) y -= bannerHeight;
 
         // Use scrollbar if the content is tall enough to be scrollable and the user pressed on the
         // right edge of the screen
         // Note: Scrollbar hitbox is wider than the actual rendered scrollbar
-        usingScrollBar = isScrollable() && x > getWidth() - Fonts.height*4/3;
+        usingScrollBar = (isScrollable() && x > getWidth() - Fonts.height*4/3);
 
         if (usingScrollBar) {
             velocity = 0;  // stop any kinetic scrolling
@@ -364,6 +369,8 @@ public class ListScreen extends Screen implements Runnable {
             handleScrollBar(y);
             return;
         }
+        
+        showHighlight = true;
         lastPointerY = y;
         totalScroll = 0;
         totalScrollAbs = 0;
@@ -374,7 +381,7 @@ public class ListScreen extends Screen implements Runnable {
         int tappedItemIndex = getItemIndexAtY(y);
 
         if (tappedItemIndex != -1) {
-            setHighlightedIndex(tappedItemIndex);
+            setHighlightedIndex(tappedItemIndex, false);
         }
 
         startHoldForOptionsThread();
@@ -611,14 +618,7 @@ public class ListScreen extends Screen implements Runnable {
     }
 
     public void setHighlightedIndex(int index) {
-        if (index < 0 || index >= getItemCount()) {
-            throw new ArrayIndexOutOfBoundsException();
-        }
-        highlightedIndex = index;
-        recalcItems(0, false);
-        makeSelectedItemVisible();
-        highlightedItemChanged();
-        AppBase.repaint();
+        setHighlightedIndex(index, true);
     }
 
     public int getHighlightedIndex() {
