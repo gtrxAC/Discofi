@@ -91,7 +91,9 @@ public class ListScreen extends Screen implements Runnable {
                 if (g.getTranslateY() + item.height > 0) {
                     // g.setColor(0xFF0000);
                     // g.drawRect(0, 0, contentWidth, item.height);
-                    item.draw(g, this, contentWidth, highlightedIndex == i);
+
+                    boolean highlight = (highlightedIndex == i && showHighlight);
+                    item.draw(g, this, contentWidth, highlight);
                 }
                 g.translate(0, item.height + itemPadding);
 
@@ -168,6 +170,9 @@ public class ListScreen extends Screen implements Runnable {
     }
 
     public void keyEvent(int keyCode, int gameAction) {
+        isTouching = false;
+        showHighlight = true;
+
         if (items.size() == 0) return;
 
         switch (gameAction) {
@@ -259,6 +264,7 @@ public class ListScreen extends Screen implements Runnable {
 
     // from discord j2me, modified
     private void makeSelectedItemVisible() {
+        if (isTouching) return;
         if (items.size() == 0) return;
 
         Item highlighted = (Item) items.elementAt(highlightedIndex);
@@ -301,6 +307,8 @@ public class ListScreen extends Screen implements Runnable {
     private long lastPointerTime;
     private int lastPointerY;
 
+    private boolean isTouching;
+    private boolean showHighlight;
     public boolean usingScrollBar;
     private int lastScrollBarY;
     private boolean pressedOnBlank;
@@ -340,9 +348,13 @@ public class ListScreen extends Screen implements Runnable {
     }
 
     public void pointerPressed(int x, int y) {
+        isTouching = true;
+        showHighlight = true;
+
         if (bannerText != null) y -= bannerHeight;
 
-        // Use scrollbar if the content is tall enough to be scrollable and the user pressed on the right edge of the screen
+        // Use scrollbar if the content is tall enough to be scrollable and the user pressed on the
+        // right edge of the screen
         // Note: Scrollbar hitbox is wider than the actual rendered scrollbar
         usingScrollBar = isScrollable() && x > getWidth() - Fonts.height*4/3;
 
@@ -397,6 +409,7 @@ public class ListScreen extends Screen implements Runnable {
     }
     
     public void pointerReleased(int x, int y) {
+        showHighlight = false;
         stopHoldForOptionsThread();
 
         if (bannerText != null) y -= bannerHeight;
