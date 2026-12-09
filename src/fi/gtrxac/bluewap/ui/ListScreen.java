@@ -473,11 +473,6 @@ public class ListScreen extends Screen implements Runnable {
 
     private class HoldForOptionsThread extends Thread {
         public boolean running = true;
-        public ListScreen owner;
-
-        public HoldForOptionsThread(ListScreen screen) {
-            owner = screen;
-        }
 
         public void run() {
             Util.sleep(500);
@@ -485,6 +480,9 @@ public class ListScreen extends Screen implements Runnable {
             // This screen is still being shown and the pointer was held in place for 1 sec
             if (running && ownerIsCurrentScreen() &&
                 AppCanvas.instance.isShown() && pointerWasTapped()) {
+
+                showHighlight = false;
+                AppBase.repaint();
 
                 AppCanvas.consumePointerReleased = true;
                 AppCanvas.showOptionsMenu(true);
@@ -497,17 +495,17 @@ public class ListScreen extends Screen implements Runnable {
          */
         private boolean ownerIsCurrentScreen() {
             Screen current = AppBase.getCurrentScreen();
-            if (current == owner) return true;
+            if (current == ListScreen.this) return true;
             if (!(current instanceof TabbedListScreen)) return false;
 
             ListView currentTab = ((TabbedListScreen) current).getCurrentTab();
-            return (currentTab == owner);
+            return (currentTab == ListScreen.this);
         }
     }
 
     private void startHoldForOptionsThread() {
         stopHoldForOptionsThread();
-        currentHoldForOptionsThread = new HoldForOptionsThread(this);
+        currentHoldForOptionsThread = new HoldForOptionsThread();
         currentHoldForOptionsThread.start();
     }
 
