@@ -487,7 +487,7 @@ public class ListScreen extends Screen implements Runnable {
                 AppCanvas.instance.isShown() && pointerWasTapped()) {
 
                 AppCanvas.consumePointerReleased = true;
-                AppCanvas.showOptionsMenu();
+                AppCanvas.showOptionsMenu(true);
             }
         }
 
