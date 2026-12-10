@@ -171,6 +171,7 @@ public class ListScreen extends Screen implements Runnable {
 
     public void keyEvent(int keyCode, int gameAction) {
         showHighlight = true;
+        globalTouchMode = false;
 
         if (items.size() == 0) return;
 
@@ -316,7 +317,9 @@ public class ListScreen extends Screen implements Runnable {
     private long lastPointerTime;
     private int lastPointerY;
 
-    private boolean showHighlight;
+    private static boolean globalTouchMode = Platform.isTouch;
+
+    private boolean showHighlight = !globalTouchMode;
     public boolean usingScrollBar;
     private int lastScrollBarY;
     private boolean pressedOnBlank;
@@ -371,6 +374,8 @@ public class ListScreen extends Screen implements Runnable {
         }
         
         showHighlight = true;
+        globalTouchMode = true;
+        
         lastPointerY = y;
         totalScroll = 0;
         totalScrollAbs = 0;
