@@ -190,15 +190,11 @@ public class ChatScreen extends ListScreen implements CommandListener {
     }
 
     private void showDeletePrompt() {
-        Font largerBold = Fonts.get(1, true, false, false);
-
         MessageItem item = (MessageItem) getHighlightedItem();
         String messagePreview = Util.stringToLength(item.message.content, 80);
 
-        Dialog d = new Dialog();
-
-        d.listView.addItem(new StringItem("Delete this message?", largerBold));
-        d.listView.addItem("\"" + messagePreview + "\"");
+        TitledDialog d = new TitledDialog("Delete this message?");
+        d.addItem("\"" + messagePreview + "\"");
 
         d.addCommand(new Command("Yes", Command.OK, CMD_DELETE_PROMPT_YES));
         d.addCommand(new Command("No", Command.BACK, CMD_DELETE_PROMPT_NO));
