@@ -131,15 +131,9 @@ public class ChatScreen extends ListScreen implements CommandListener {
                 App.popScreen();
                 break;
             }
-            case CMD_SEND: {
-                sendTypingIndicator();
-                App.disp.setCurrent(new MessageBox(this, messageDraft));
-                break;
-            }
+            case CMD_SEND:
             case CMD_REPLY: {
-                sendTypingIndicator();
-                MessageItem item = (MessageItem) getHighlightedItem();
-                App.pushScreen(new ReplyScreen(channel, item.message, messageDraft));
+                prepareSendMessageScreen(c.getPriority());
                 break;
             }
             case CMD_EDIT: {
@@ -169,6 +163,79 @@ public class ChatScreen extends ListScreen implements CommandListener {
             case CMD_DELETE_PROMPT_NO: {
                 App.popScreen();
                 break;
+            }
+        }
+    }
+
+    /**
+     * Show safety warning confirmation before sending a message if the channel has a short message
+     * history.
+     * This is to avoid account restrictions which the Discord anti-spam may give out if you try
+     * to send messages through a third-party client in a new channel/conversation.
+     * 
+     * If the message history is long or the user accepts the warning,
+     * show the relevant message sending screen.
+     */
+    private void prepareSendMessageScreen(int commandId) {
+        if (Settings.showSendSafetyWarning &&
+            messages.size() < Settings.messageLoadCount &&
+            page != PAGE_INDETERMINATE) {
+
+            App.pushScreen(new SafetyWarningDialog(commandId));
+        }
+        else {
+            showSendMessageScreen(commandId);
+        }
+    }
+
+    private void showSendMessageScreen(int commandId) {
+        if (commandId == CMD_SEND) {
+            sendTypingIndicator();
+            App.disp.setCurrent(new MessageBox(this, messageDraft));
+        }
+        else if (commandId == CMD_REPLY) {
+            sendTypingIndicator();
+            MessageItem item = (MessageItem) getHighlightedItem();
+            App.pushScreen(new ReplyScreen(channel, item.message, messageDraft));
+        }
+    }
+
+    private class SafetyWarningDialog extends TitledDialog implements CommandListener {
+        private int commandId;
+        private CheckboxItem dontShowAgainCheckbox;
+
+        private static final int CMD_BACK = 0;
+        private static final int CMD_CONTINUE = 1;
+
+        public SafetyWarningDialog(int commandId) {
+            super("Warning");
+
+            this.commandId = commandId;
+
+            addItem("Sending messages in a new " +
+                (channel instanceof DMChannel ? "conversation" : "channel") +
+                " through a third-party client may result in account restrictions.");
+
+            addItem("To stay safe, only send messages in channels and DMs with a long message history.");
+
+            addItem(dontShowAgainCheckbox = new CheckboxItem("Don't show this again"));
+
+            addCommand(new Command("Back", Command.BACK, CMD_BACK));
+            addCommand(new Command("Continue", Command.OK, CMD_CONTINUE));
+
+            setCommandListener(this);
+        }
+
+        public void commandAction(Command c, Displayable d) {
+            App.popScreen();
+
+            if (c.getPriority() == CMD_CONTINUE) {
+                if (dontShowAgainCheckbox.isChecked()) {
+                    Settings.showSendSafetyWarning = false;
+                    Settings.save();
+                }
+
+                ChatScreen.this.showSendMessageScreen(commandId);
             }
         }
     }
