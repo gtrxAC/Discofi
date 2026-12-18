@@ -23,12 +23,9 @@ public class CheckboxItem extends Item {
 
     public void draw(Graphics g, ListScreen screen, int width, boolean highlighted) {
         if (highlighted) {
-            g.setColor(0xEEF8FF);
+            g.setColor(Colors.radioButtonItemBackgroundSel);
             g.fillRect(0, 0, width, height);
             drawHighlight(g, width);
-            g.setColor(0x000000);
-        } else {
-            g.setColor(0x111111);
         }
 
         int pad = Fonts.height/10;
@@ -81,7 +78,7 @@ public class CheckboxItem extends Item {
             // Make every unpainted (white) pixel transparent (0 alpha).
             // Using the same color as the button's outline to avoid ugly outlines
             if (rgb[i] == topLeft) {
-                rgb[i] = 0x009A9A9A;
+                rgb[i] = Colors.radioButtonOutline;  // color entries have 0 alpha
             }
         }
 
