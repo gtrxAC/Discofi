@@ -23,10 +23,19 @@ public class ChatScreen extends ListScreen implements CommandListener {
 
     public static final int PAGE_INDETERMINATE = -1;
 
+    // Tri-state values for hasOlderMessages/hasNewerMessages.
+    public static final int NO = 0;
+    public static final int YES = 1;
+    public static final int UNKNOWN = 2;
+
     public Channel channel;
     private Vector messages;
-    public int page;
     public boolean hasLoaded;
+
+    // Pagination
+    public int page;
+    public int hasOlderMessages;
+    public int hasNewerMessages;
 
     public String messageDraft = "";
     public String editDraft = "";
@@ -179,7 +188,7 @@ public class ChatScreen extends ListScreen implements CommandListener {
     private void prepareSendMessageScreen(int commandId) {
         if (Settings.showSendSafetyWarning &&
             messages.size() < Settings.messageLoadCount &&
-            page != PAGE_INDETERMINATE) {
+            hasOlderMessages == NO) {
 
             App.pushScreen(new SafetyWarningDialog(commandId));
         }
@@ -289,10 +298,41 @@ public class ChatScreen extends ListScreen implements CommandListener {
         addCommand(sendCommand);
         addCommand(refreshCommand);
 
+        updatePaginationFlags(paginationType, messagesJson.size());
         addMessages(messagesJson, paginationType);
         readdItems();
 
         hasLoaded = true;
+    }
+
+    /**
+     * Update pagination info (whether to show "newer/older messages" buttons) after loading a page
+     * of messages.
+     * 
+     * Discord API does not have a way to tell if there are more messages before/after a loaded
+     * page of messages, so it has to be inferred based on the pagination type, current page number,
+     * and/or whether the loaded message count is exactly the amount that was requested.
+     */
+    private void updatePaginationFlags(String paginationType, int messageCount)  {
+        int isFullPage = (messageCount == Settings.messageLoadCount) ? YES : NO;
+        int isOlderPage = (page != 0) ? YES : NO;
+
+        if ("before".equals(paginationType)) {
+            hasOlderMessages = isFullPage;
+            hasNewerMessages = YES;
+        }
+        else if ("after".equals(paginationType)) {
+            hasOlderMessages = YES;
+            hasNewerMessages = (page != PAGE_INDETERMINATE) ? isOlderPage : isFullPage;
+        }
+        else if ("around".equals(paginationType)) {
+            hasOlderMessages = UNKNOWN;
+            hasNewerMessages = UNKNOWN;
+        }
+        else {
+            hasOlderMessages = isFullPage;
+            hasNewerMessages = NO;
+        }
     }
 
     private void addMessages(JSONArray messagesJson, String paginationType) {
@@ -326,13 +366,13 @@ public class ChatScreen extends ListScreen implements CommandListener {
     public void readdItems() {
         Vector newItems = new Vector();
 
-        if (messages.size() >= Settings.messageLoadCount || page == PAGE_INDETERMINATE) {
+        if (hasOlderMessages != NO) {
             newItems.addElement(olderMessagesButton);
         }
 
         addMessageItems(newItems);
 
-        if (page > 0 || page == PAGE_INDETERMINATE) {
+        if (hasNewerMessages != NO) {
             newItems.addElement(newerMessagesButton);
         }
         else if (newItems.size() > 0) {
