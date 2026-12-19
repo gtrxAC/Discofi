@@ -155,7 +155,7 @@ public class MessageParser {
         if (!isValidEmojiName(emojiName)) return false;
         if (!isValidID(emojiID)) return false;
 
-        return addOutputPart(new RichTextEmojiPart());
+        return addOutputPart(new RichTextEmojiPart(emojiID));
     }
 
     private boolean isValidEmojiName(String name) {

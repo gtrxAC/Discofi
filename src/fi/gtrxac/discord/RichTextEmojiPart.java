@@ -1,18 +1,47 @@
-package fi.gtrxac.bluewap.ui;
+package fi.gtrxac.discord;
 
-import java.util.Vector;
 import javax.microedition.lcdui.Graphics;
-import javax.microedition.lcdui.Font;
+import javax.microedition.lcdui.Image;
+import fi.gtrxac.bluewap.ui.*;
 
 public class RichTextEmojiPart extends RichTextPart {
-    public RichTextEmojiPart() {
+    private String emojiID;
+
+    public RichTextEmojiPart(String emojiID) {
+        this.emojiID = emojiID;
         width = Fonts.height;
         height = Fonts.height;
     }
 
     public void draw(Graphics g, boolean highlighted) {
-        g.setColor(0xFFFF00);
-        g.fillRect(x, y, width, height);
+        Image emoji = IconManager.getEmoji(emojiID, Fonts.height, this);
+
+        if (emoji != null) {
+            int emojiWidth = emoji.getWidth();
+            int emojiHeight = emoji.getHeight();
+
+            // The emoji has already been scaled to fit within Fonts.height while
+            // keeping its aspect ratio; center it in the space reserved for it.
+            int drawX = x + (width - emojiWidth) / 2;
+            int drawY = y + (height - emojiHeight) / 2;
+            g.drawImage(emoji, drawX, drawY, Graphics.TOP | Graphics.LEFT);
+        }
+        else {
+            // Placeholder while the emoji is loading
+            int lastColor = g.getColor();
+            int margin = width/10;
+            int size = width - margin*2;
+
+            g.setColor(Theme.avatarPlaceholder);
+            g.fillArc(x + margin, y + margin, size, size, 0, 360);
+
+            g.setColor(lastColor);
+        }
+    }
+
+    // Callback from IconManager
+    public void emojiLoaded() {
+        App.repaint();
     }
 
     /**

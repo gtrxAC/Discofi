@@ -23,6 +23,7 @@ public class HTTPThread extends Thread {
     public static final int ACTION_DELETE_MESSAGE = 10;
     public static final int ACTION_EDIT_MESSAGE = 11;
     public static final int ACTION_SEND_TYPING = 12;
+    public static final int ACTION_FETCH_EMOJI = 13;
 
     private int action;
     private Screen callerScreen;
@@ -40,6 +41,7 @@ public class HTTPThread extends Thread {
 	public long recipientMessageId;
 	public boolean sendPing;
     public IconRequest iconRequest;
+    public EmojiRequest emojiRequest;
 	public Attachment attachment;
 	public int attachmentPreviewWidth;
 	public int attachmentPreviewHeight;
@@ -74,6 +76,7 @@ public class HTTPThread extends Thread {
                 case ACTION_FETCH_MESSAGES: runFetchMessages(); break;
                 case ACTION_SEND_MESSAGE: runSendMessage(); break;
                 case ACTION_FETCH_ICON: runFetchIcon(); break;
+                case ACTION_FETCH_EMOJI: runFetchEmoji(); break;
                 case ACTION_FETCH_ATTACHMENT: runFetchAttachment(); break;
                 case ACTION_DELETE_MESSAGE: runDeleteMessage(); break;
                 case ACTION_EDIT_MESSAGE: runEditMessage(); break;
@@ -427,7 +430,24 @@ public class HTTPThread extends Thread {
             HTTP h = HTTP.createRequest(iconURL);
             Image icon = h.getResponseImage();
 
-            IconManager.fetchRequestFulfilled(iconRequest, icon);
+            IconManager.iconFetchRequestFulfilled(iconRequest, icon);
+        }
+        catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void runFetchEmoji() {
+        try {
+            // Always fetch the static PNG version, even for animated emojis
+            String emojiURL =
+                acc.getMediaProxyUrl() + "/emojis/" + emojiRequest.emojiID +
+                ".png?size=24";
+
+            HTTP h = HTTP.createRequest(emojiURL);
+            Image emoji = h.getResponseImage();
+
+            IconManager.emojiFetchRequestFulfilled(emojiRequest, emoji);
         }
         catch (Exception e) {
             e.printStackTrace();
