@@ -85,17 +85,9 @@ public class Message {
     }
 
     private String parseContent(JSONObject contentObject) {
-        try {
-            MessageParser parser = new MessageParser(contentObject, mentions);
-            return parser.parse();
-        }
-        catch (Exception e) {
-            e.printStackTrace();
-
-            String rawContent = contentObject.getString("content", null);
-            if (rawContent == null) return "";
-            return rawContent;
-        }
+        String rawContent = contentObject.getString("content", null);
+        if (rawContent == null) return "";
+        return rawContent;
     }
 
     public static boolean isReply(int messageType) {

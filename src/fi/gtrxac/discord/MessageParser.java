@@ -1,28 +1,27 @@
 package fi.gtrxac.discord;
 
+import fi.gtrxac.bluewap.ui.*;
 import fi.gtrxac.discord.core.model.*;
 import cc.nnproject.json.*;
 import java.util.Hashtable;
 
 public class MessageParser {
-    private JSONObject inputContentObject;
     private String inputContent;
     private Hashtable inputMentions;
     private int readOffset;
-    private StringBuffer outputContent; 
+    private RichTextItem outputRichText; 
 
-    public MessageParser(JSONObject contentObject, Hashtable mentions) {
-        inputContentObject = contentObject;
-        inputContent = contentObject.getString("content", null);
-        inputMentions = mentions;
-        outputContent = new StringBuffer(); 
+    public MessageParser(Message message) {
+        inputContent = message.content;
+        inputMentions = message.mentions;
+        outputRichText = new RichTextItem();
 
         if (inputContent == null) {
             inputContent = "";
         }
     }
 
-    public String parse() {
+    public RichTextItem parse() {
         while (readOffset < inputContent.length()) {
             char currentChar = inputContent.charAt(readOffset);
 
@@ -30,12 +29,13 @@ public class MessageParser {
                 continue;
             }
             else {
-                outputContent.append(currentChar);
+                String charStr = String.valueOf(currentChar);
+                outputRichText.addStringPart(charStr, Fonts.plain);
                 readOffset++;
             }
         }
 
-        return outputContent.toString();
+        return outputRichText;
     }
 
     private boolean parseMentionAndMoveCursor() {
@@ -90,13 +90,13 @@ public class MessageParser {
         String mentionName = (String) inputMentions.get(userID);
 
         if (mentionName != null) {
-            outputContent.append("@").append(mentionName);
+            outputRichText.addPart(new RichTextMentionPart("@" + mentionName));
             return true;
         }
 
         if (!isValidID(userID)) return false;
         
-        outputContent.append("@unknown");
+        outputRichText.addPart(new RichTextMentionPart("@unknown"));
         return true;
     }
 
@@ -108,7 +108,8 @@ public class MessageParser {
             Channel channel = acc.channelCache.getChannelByID(0, id);
 
             if (channel != null) {
-                outputContent.append(channel.getNameForMention());
+                String channelName = channel.getNameForMention();
+                outputRichText.addPart(new RichTextMentionPart(channelName));
                 return true;
             }
         }
@@ -118,7 +119,7 @@ public class MessageParser {
 
         if (!isValidID(channelID)) return false;
 
-        outputContent.append("#unknown");
+        outputRichText.addPart(new RichTextMentionPart("#unknown"));
         return true;
     }
 
@@ -138,7 +139,7 @@ public class MessageParser {
         if (!isValidEmojiName(emojiName)) return false;
         if (!isValidID(emojiID)) return false;
 
-        outputContent.append(':').append(emojiName).append(':');
+        outputRichText.addPart(new RichTextEmojiPart());
         return true;
     }
 

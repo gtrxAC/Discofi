@@ -10,6 +10,10 @@ public class RichTextItem extends Item {
     private RichTextPart[] calculatedParts;
     private int align;
 
+    public RichTextItem() {
+        this(Graphics.TOP | Graphics.LEFT);
+    }
+
     public RichTextItem(int align) {
         super(false);
         this.parts = new Vector();
@@ -169,13 +173,8 @@ public class RichTextItem extends Item {
     }
 
     public void addPart(RichTextPart part) {
-        if (part instanceof RichTextStringPart) {
-            RichTextStringPart strPart = (RichTextStringPart) part;
-            addStringPart(strPart.getText(), strPart.getFont());
-        } else {
-            parts.addElement(part);
-            needRecalc();
-        }
+        parts.addElement(part);
+        needRecalc();
     }
 
     public void addStringPart(String text, Font font) {
@@ -206,5 +205,13 @@ public class RichTextItem extends Item {
             parts.addElement(newPart);
         }
         needRecalc();
+    }
+
+    public void printParts() {
+        for (int i = 0; i < parts.size(); i++) {
+            RichTextPart part = (RichTextPart) parts.elementAt(i);
+
+            System.out.println(i + ": " + part.toString());
+        }
     }
 }

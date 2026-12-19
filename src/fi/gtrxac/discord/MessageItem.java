@@ -10,7 +10,8 @@ import tube42.lib.imagelib.ImageUtils;
 
 public class MessageItem extends Item {
     public Message message;
-    private String[] textLines;
+    private RichTextItem richText;
+
     private String displayedAuthor;
     private int timestampX;
     private int timestampY;
@@ -33,9 +34,25 @@ public class MessageItem extends Item {
     public static int contentWidth;
     private static int replyHeight;
 
-    public MessageItem(Message m) {
+    public MessageItem(Message message) {
         super(true);
-        this.message = m;
+        this.message = message;
+
+        if (message.isUnsupported()) {
+            richText = new RichTextItem();
+            richText.addStringPart("(unsupported message)", Fonts.italic);
+        }
+        else {
+            try {
+                richText = new MessageParser(message).parse();
+            }
+            catch (Exception e) {
+                e.printStackTrace();
+                
+                richText = new RichTextItem();
+                richText.addStringPart(message.content, Fonts.plain);
+            }
+        }
     }
 
     public void draw(Graphics g, ListScreen screen, int width, boolean highlighted) {
@@ -79,7 +96,7 @@ public class MessageItem extends Item {
         }
 
         // Message content
-        drawMessageContent(g, textY, highlighted);
+        drawMessageContent(g, screen, width, highlighted, textY);
     }
 
     private void drawReplyConnectorLines(Graphics g) {
@@ -167,7 +184,7 @@ public class MessageItem extends Item {
         }
     }
 
-    private void drawMessageContent(Graphics g, int y, boolean highlighted) {
+    private void drawMessageContent(Graphics g, ListScreen screen, int width, boolean highlighted, int y) {
         if (message.isStatus || message.isForwarded) {
             g.setColor(highlighted ? Theme.messageTextStatusSel : Theme.messageTextStatus);
         }
@@ -184,10 +201,9 @@ public class MessageItem extends Item {
 
         g.setFont(Fonts.plain);
 
-        for (int i = 0; i < textLines.length; i++) {
-            g.drawString(textLines[i], contentX, y, 0);
-            y += Fonts.height;
-        }
+        g.translate(contentX, y);
+        richText.draw(g, screen, width, highlighted);
+        g.translate(-contentX, -y);
     }
 
     // Callback
@@ -231,8 +247,8 @@ public class MessageItem extends Item {
             "(unsupported message)" :
             message.content;
 
-        textLines = Util.wordWrap(displayedContent, contentWidth, Fonts.plain);
-        height = Fonts.height*textLines.length;
+        richText.recalc(contentWidth);
+        height = richText.height;
 
         if (message.isForwarded) {
             height += Fonts.height;  // extra line for the "Forwarded" text
