@@ -8,13 +8,16 @@ import java.util.Hashtable;
 public class MessageParser {
     private String inputContent;
     private Hashtable inputMentions;
+    private RichTextItem outputRichText;
+
     private int readOffset;
-    private RichTextItem outputRichText; 
+    private StringBuffer waitingBuffer;
 
     public MessageParser(Message message) {
         inputContent = message.content;
         inputMentions = message.mentions;
         outputRichText = new RichTextItem();
+        waitingBuffer = new StringBuffer();
 
         if (inputContent == null) {
             inputContent = "";
@@ -29,13 +32,30 @@ public class MessageParser {
                 continue;
             }
             else {
-                String charStr = String.valueOf(currentChar);
-                outputRichText.addStringPart(charStr, Fonts.plain);
+                waitingBuffer.append(currentChar);
                 readOffset++;
             }
         }
 
+        flushWaitingBuffer();
         return outputRichText;
+    }
+
+    private void flushWaitingBuffer() {
+        if (waitingBuffer.length() == 0) return;
+
+        outputRichText.addStringPart(waitingBuffer.toString(), Fonts.plain);
+        waitingBuffer.setLength(0);
+    }
+
+    private boolean addOutputPart(RichTextPart part) {
+        flushWaitingBuffer();
+        outputRichText.addPart(part);
+        return true;
+    }
+
+    private boolean addMentionPart(String text) {
+        return addOutputPart(new RichTextMentionPart(text));
     }
 
     private boolean parseMentionAndMoveCursor() {
@@ -90,14 +110,12 @@ public class MessageParser {
         String mentionName = (String) inputMentions.get(userID);
 
         if (mentionName != null) {
-            outputRichText.addPart(new RichTextMentionPart("@" + mentionName));
-            return true;
+            return addMentionPart("@" + mentionName);
         }
 
         if (!isValidID(userID)) return false;
         
-        outputRichText.addPart(new RichTextMentionPart("@unknown"));
-        return true;
+        return addMentionPart("@unknown");
     }
 
     private boolean parseChannelMention(String channelID) {
@@ -109,8 +127,7 @@ public class MessageParser {
 
             if (channel != null) {
                 String channelName = channel.getNameForMention();
-                outputRichText.addPart(new RichTextMentionPart(channelName));
-                return true;
+                return addMentionPart(channelName);
             }
         }
         catch (NumberFormatException e) {
@@ -119,8 +136,7 @@ public class MessageParser {
 
         if (!isValidID(channelID)) return false;
 
-        outputRichText.addPart(new RichTextMentionPart("#unknown"));
-        return true;
+        return addMentionPart("#unknown");
     }
 
     /**
@@ -139,8 +155,7 @@ public class MessageParser {
         if (!isValidEmojiName(emojiName)) return false;
         if (!isValidID(emojiID)) return false;
 
-        outputRichText.addPart(new RichTextEmojiPart());
-        return true;
+        return addOutputPart(new RichTextEmojiPart());
     }
 
     private boolean isValidEmojiName(String name) {
