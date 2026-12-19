@@ -68,7 +68,7 @@ public class RichTextStringPart extends RichTextPart {
             // if (font.getFace() != otherStrPart.font.getFace()) return null;  // we don't use different font faces
         }
 
-        return new RichTextStringPart(text + otherStrPart.text, font);
+        return createCopy(text + otherStrPart.text);
     }
 
     public String getText() {
