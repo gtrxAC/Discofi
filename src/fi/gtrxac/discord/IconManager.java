@@ -237,6 +237,7 @@ public class IconManager implements Runnable {
                     else {
                         // Handle resize request
                         Image emoji = emojiCache.get(emojiReq.emojiID);
+                        long id = Long.parseLong(emojiReq.emojiID);
 
                         if (emoji == null) {
                             // Source image was evicted from the cache -> fetch it again
@@ -248,20 +249,22 @@ public class IconManager implements Runnable {
                         int srcWidth = emoji.getWidth();
                         int srcHeight = emoji.getHeight();
                         int size = emojiReq.targetSize;
-                        int newWidth;
-                        int newHeight;
 
-                        // Scale to fit within the target size while keeping aspect ratio
-                        if (srcWidth >= srcHeight) {
-                            newWidth = size;
-                            newHeight = Math.max(1, srcHeight * size / srcWidth);
+                        if (id < EmojiCodepoints.list.length) {
+                            // Default emoji: pixel art-optimized scaling. Default emojis are all
+                            // square, so no aspect ratio handling here.
+                            emoji = pixelArtScale(emoji, size);
                         }
                         else {
-                            newHeight = size;
-                            newWidth = Math.max(1, srcWidth * size / srcHeight);
+                            // Custom emoji: basic filtered scaling.
+                            // Scale to fit within the target size while keeping aspect ratio.
+                            int[] newSize = Util.resizeFit(srcWidth, srcHeight, size, size, true);
+                            int newWidth = newSize[0];
+                            int newHeight = newSize[1];
+
+                            emoji = ImageUtils.resize(emoji, newWidth, newHeight, true, true);
                         }
 
-                        emoji = ImageUtils.resize(emoji, newWidth, newHeight, true, true);
                         emojiCache.set(emojiReq.emojiID, size, emoji);
                         emojiRequestFulfilled(emojiReq);
                     }
@@ -272,6 +275,49 @@ public class IconManager implements Runnable {
                 Util.sleep(250);
             }
         }
+    }
+
+    /**
+     * Pixel art-optimized upscale for the default emojis (16x16).
+     * 
+     * The image is returned unscaled or integer scaled if the resulting size is
+     * close enough to the requested size, with a little bit of tolerance.
+     * The emoji renderer will handle the size difference by aligning the image
+     * as it's drawn.
+     * 
+     * Otherwise, to maintain a somewhat crisp look, the image is first scaled
+     * to the nearest higher integer scale without filtering, then scaled back
+     * down to the requested size with filtering.
+     */
+    private static Image pixelArtScale(Image source, int size) {
+        if (pixelArtScaleIsCloseEnough(source, size)) return source;
+
+        // Downscale -> just do directly
+        if (source.getWidth() > size) {
+            return ImageUtils.resize(source, size, size, true, true);
+        }
+
+        int floorIntScale = size/16*16;
+        if (pixelArtScaleIsCloseEnough(floorIntScale, size)) {
+            return ImageUtils.resize(source, floorIntScale, floorIntScale, false, false);
+        }
+
+        int ceilIntScale = (size + 15)/16*16;
+        Image result = ImageUtils.resize(source, ceilIntScale, ceilIntScale, false, false);
+
+        if (pixelArtScaleIsCloseEnough(result, size)) return result;
+
+        return ImageUtils.resize(result, size, size, true, false);
+    }
+
+    private static boolean pixelArtScaleIsCloseEnough(Image image, int requestedSize) {
+        return pixelArtScaleIsCloseEnough(image.getWidth(), requestedSize);
+    }
+
+    private static boolean pixelArtScaleIsCloseEnough(int currentSize, int requestedSize) {
+        // at least 90% and at most 110% the requested size
+        return currentSize <= requestedSize*11/10 &&
+            currentSize >= requestedSize*9/10;
     }
 
     /**
