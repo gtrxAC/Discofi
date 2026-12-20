@@ -15,32 +15,6 @@ public class MessageParser {
     private int readOffset;
     private StringBuffer waitingBuffer;
 
-    private static final String[] emojiCodepoints;
-
-    /**
-     * Load the list of Unicode codepoints for the supported default emojis.
-     */
-    static {
-		InputStream is = null;
-        String[] codepoints = null;
-        
-        try {
-            is = new Object().getClass().getResourceAsStream("/e.txt");
-
-            byte[] codepointsBytes = Util.readBytes(is);
-            String codepointsString = Util.bytesToString(codepointsBytes);
-            codepoints = Util.split(codepointsString, ",");
-        }
-        catch (Exception e) {
-            e.printStackTrace();
-            codepoints = new String[0];
-        }
-        finally {
-            try { is.close(); } catch (Exception e) {}
-        }
-
-        emojiCodepoints = codepoints;
-    }
 
     public MessageParser(Message message) {
         inputContent = message.content;
@@ -96,12 +70,16 @@ public class MessageParser {
         // We are going in opposite order so that flags are detected as
         // themselves rather than the regional indicators that they consist of,
         // because the regional indicators come first in the emoji list.
-        
-        for (int i = emojiCodepoints.length - 1; i >= 0; i--) {
-            if (inputContent.startsWith(emojiCodepoints[i], readOffset)) {
-                waitingBuffer.append("[" + i + "]");
 
-                readOffset += emojiCodepoints[i].length();
+        String[] list = EmojiCodepoints.list;
+        String checkString = inputContent.substring(readOffset);
+        
+        for (int i = list.length - 1; i >= 0; i--) {
+            if (checkString.startsWith(list[i])) {
+                String id = Integer.toString(i);
+                addOutputPart(new RichTextEmojiPart(id));
+                
+                readOffset += list[i].length();
                 return true;
             }
         }

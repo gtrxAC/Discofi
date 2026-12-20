@@ -7,6 +7,7 @@ import fi.gtrxac.bluewap.ui.*;
 import fi.gtrxac.discord.core.model.*;
 import fi.gtrxac.discord.util.*;
 import javax.microedition.lcdui.Image;
+import javax.microedition.lcdui.game.Sprite;
 import tube42.lib.imagelib.ImageUtils;
 
 public class IconManager implements Runnable {
@@ -129,6 +130,9 @@ public class IconManager implements Runnable {
         req.runCallbacks();
     }
 
+    private Image loadedEmojiSheet;
+    private int loadedEmojiSheetNumber;
+
     /**
      * Worker thread that handles icon requests.
      */
@@ -181,6 +185,14 @@ public class IconManager implements Runnable {
                     else {
                         // Handle resize request
                         Image icon = iconCache.get(req.user.iconHash);
+
+                        if (icon == null) {
+                            // Source image was evicted from the cache -> fetch it again
+                            req.isStarted = false;
+                            req.targetSize = 0;
+                            continue;
+                        }
+
                         icon = ImageUtils.resize(icon, req.targetSize, req.targetSize, true, true);
 
                         if (!Settings.squareAvatars) {
@@ -197,9 +209,30 @@ public class IconManager implements Runnable {
                         // Handle fetch request
                         emojiReq.isStarted = true;
 
-                        HTTPThread h = new HTTPThread(HTTPThread.ACTION_FETCH_EMOJI);
-                        h.emojiRequest = emojiReq;
-                        h.start();
+                        long emojiID = Long.parseLong(emojiReq.emojiID);
+
+                        if (emojiID < EmojiCodepoints.list.length) {
+                            // Default emoji (ID is index)
+                            int sheetNumber = (int) emojiID/45;
+                            int sheetOffset = (int) (emojiID%45)*16;
+
+                            if (sheetNumber != loadedEmojiSheetNumber) {
+                                loadedEmojiSheet = null;
+                                loadedEmojiSheet = Image.createImage("/e" + sheetNumber + ".png");
+                                loadedEmojiSheetNumber = sheetNumber;
+                            }
+
+                            Image emojiImage = Image.createImage(
+                                loadedEmojiSheet, sheetOffset, 0, 16, 16, Sprite.TRANS_NONE);
+
+                            emojiFetchRequestFulfilled(emojiReq, emojiImage);
+                        }
+                        else {
+                            // custom emoji (ID is actual ID)
+                            HTTPThread h = new HTTPThread(HTTPThread.ACTION_FETCH_EMOJI);
+                            h.emojiRequest = emojiReq;
+                            h.start();
+                        }
                     }
                     else {
                         // Handle resize request
