@@ -1,9 +1,11 @@
 package fi.gtrxac.discord;
 
 import fi.gtrxac.bluewap.ui.*;
+import fi.gtrxac.bluewap.*;
 import fi.gtrxac.discord.core.model.*;
 import cc.nnproject.json.*;
 import java.util.Hashtable;
+import java.io.*;
 
 public class MessageParser {
     private String inputContent;
@@ -12,6 +14,33 @@ public class MessageParser {
 
     private int readOffset;
     private StringBuffer waitingBuffer;
+
+    private static final String[] emojiCodepoints;
+
+    /**
+     * Load the list of Unicode codepoints for the supported default emojis.
+     */
+    static {
+		InputStream is = null;
+        String[] codepoints = null;
+        
+        try {
+            is = new Object().getClass().getResourceAsStream("/e.txt");
+
+            byte[] codepointsBytes = Util.readBytes(is);
+            String codepointsString = Util.bytesToString(codepointsBytes);
+            codepoints = Util.split(codepointsString, ",");
+        }
+        catch (Exception e) {
+            e.printStackTrace();
+            codepoints = new String[0];
+        }
+        finally {
+            try { is.close(); } catch (Exception e) {}
+        }
+
+        emojiCodepoints = codepoints;
+    }
 
     public MessageParser(Message message) {
         inputContent = message.content;
@@ -26,6 +55,8 @@ public class MessageParser {
 
     public RichTextItem parse() {
         while (readOffset < inputContent.length()) {
+            if (parseEmojiAndMoveCursor()) continue;
+            
             char currentChar = inputContent.charAt(readOffset);
 
             if (currentChar == '<' && parseMentionAndMoveCursor()) {
@@ -56,6 +87,25 @@ public class MessageParser {
 
     private boolean addMentionPart(String text) {
         return addOutputPart(new RichTextMentionPart(text));
+    }
+
+    /**
+     * See if any of the supported default emojis are at the cursor.
+     */
+    private boolean parseEmojiAndMoveCursor() {
+        // We are going in opposite order so that flags are detected as
+        // themselves rather than the regional indicators that they consist of,
+        // because the regional indicators come first in the emoji list.
+        
+        for (int i = emojiCodepoints.length - 1; i >= 0; i--) {
+            if (inputContent.startsWith(emojiCodepoints[i], readOffset)) {
+                waitingBuffer.append("[" + i + "]");
+
+                readOffset += emojiCodepoints[i].length();
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean parseMentionAndMoveCursor() {
