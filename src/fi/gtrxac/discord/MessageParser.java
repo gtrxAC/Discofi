@@ -6,19 +6,22 @@ import fi.gtrxac.discord.core.model.*;
 import cc.nnproject.json.*;
 import java.util.Hashtable;
 import java.io.*;
+import javax.microedition.lcdui.Font;
 
 public class MessageParser {
     private String inputContent;
     private Hashtable inputMentions;
     private RichTextItem outputRichText;
 
+    private Font font;
     private boolean parseMentions;
     private int readOffset;
     private StringBuffer waitingBuffer;
     private boolean mayHaveEmoji;
 
-    public MessageParser(String text, boolean parseMentions) {
+    public MessageParser(String text, Font font, boolean parseMentions) {
         inputContent = text;
+        this.font = font;
         this.parseMentions = parseMentions;
         
         outputRichText = new RichTextItem();
@@ -28,6 +31,10 @@ public class MessageParser {
         if (inputContent == null) {
             inputContent = "";
         }
+    }
+
+    public MessageParser(String text, boolean parseMentions) {
+        this(text, Fonts.plain, parseMentions);
     }
 
     public MessageParser(Message message) {
@@ -67,7 +74,7 @@ public class MessageParser {
     private void flushWaitingBuffer() {
         if (waitingBuffer.length() == 0) return;
 
-        outputRichText.addStringPart(waitingBuffer.toString(), Fonts.plain);
+        outputRichText.addStringPart(waitingBuffer.toString(), font);
         waitingBuffer.setLength(0);
     }
 

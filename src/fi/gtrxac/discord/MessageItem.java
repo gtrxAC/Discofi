@@ -12,13 +12,13 @@ public class MessageItem extends Item {
     public Message message;
     private RichTextItem richText;
 
-    private String displayedAuthor;
+    private RichTextItem displayedAuthor;
     private int timestampX;
     private int timestampY;
 
     private int replyAuthorWidth;
-    private String displayedReplyAuthor;
-    private String displayedReplyContent;
+    private RichTextItem displayedReplyAuthor;
+    private RichTextItem displayedReplyContent;
     private boolean replyImageHighlighted;
     private Image replyImage;
 
@@ -83,9 +83,8 @@ public class MessageItem extends Item {
             drawAvatar(g, message.author, leftMargin, textY + pad, avatarSize);
 
             // Username
-            g.setFont(Fonts.bold);
             g.setColor(Theme.username);
-            g.drawString(displayedAuthor, contentX, textY, 0);
+            displayedAuthor.draw(g, false, contentX, textY);
 
             // Timestamp
             g.setFont(smallerFont);
@@ -139,15 +138,13 @@ public class MessageItem extends Item {
         
         // Username
         g.setColor(Theme.replyUsername);
-        g.setFont(smallerBoldFont);
-        g.drawString(displayedReplyAuthor, x, y, 0);
+        displayedReplyAuthor.draw(g, false, x, y);
 
         x += replyAuthorWidth;
 
         // Message content
         g.setColor(Theme.replyContent);
-        g.setFont(smallerFont);
-        g.drawString(displayedReplyContent, x, y, 0);
+        displayedReplyContent.draw(g, false, x, y);
     }
 
     private void drawUnloadedReply(Graphics g, int x, int y) {
@@ -158,8 +155,7 @@ public class MessageItem extends Item {
 
         // Message content
         g.setColor(Theme.replyContent);
-        g.setFont(smallerItalicFont);
-        g.drawString(displayedReplyContent, x, y, 0);
+        displayedReplyContent.draw(g, false, x, y);
     }
 
     private void drawAvatar(Graphics g, User user, int x, int y, int size) {
@@ -240,10 +236,6 @@ public class MessageItem extends Item {
         contentX = leftMargin + avatarSize + avatarRightMargin;
         contentWidth = width - contentX;
 
-        String displayedContent = message.isUnsupported() ?
-            "(unsupported message)" :
-            message.content;
-
         richText.recalc(contentWidth);
         height = richText.height;
 
@@ -288,11 +280,11 @@ public class MessageItem extends Item {
         int timestampPadding = Fonts.plain.stringWidth("  ");
         int timestampWidth = timestampPadding + smallerFont.stringWidth(message.timestamp);
         int authorAvailableWidth = contentWidth - timestampWidth;
-        
-        displayedAuthor = Util.stringToWidth(
-            message.author.name, Fonts.bold, authorAvailableWidth);
 
-        int authorWidth = Fonts.bold.stringWidth(displayedAuthor);
+        displayedAuthor = new MessageParser(message.author.name, Fonts.bold, false).parse();
+        displayedAuthor.recalcSingleLine(authorAvailableWidth);
+
+        int authorWidth = displayedAuthor.getWidth();
         
         timestampX = contentX + authorWidth + timestampPadding;
     }
@@ -314,11 +306,12 @@ public class MessageItem extends Item {
         if (message.replyAuthor != null) {
             int replyAuthorRightMargin = Fonts.height/3;
 
-            displayedReplyAuthor = Util.stringToWidth(
-                message.replyAuthor.name, smallerBoldFont, contentWidth/2);
+            displayedReplyAuthor = new MessageParser(
+                message.replyAuthor.name, smallerBoldFont, false).parse();
 
-            replyAuthorWidth = smallerBoldFont.stringWidth(displayedReplyAuthor)
-                + replyAuthorRightMargin;
+            displayedReplyAuthor.recalcSingleLine(contentWidth/2);
+
+            replyAuthorWidth = displayedReplyAuthor.getWidth() + replyAuthorRightMargin;
         }
         else {
             replyAuthorWidth = 0;
@@ -327,26 +320,20 @@ public class MessageItem extends Item {
         displayedReplyContent = getDisplayedReplyContent(replyAuthorWidth);
     }
 
-    private String getDisplayedReplyContent(int replyAuthorWidth) {
-        if (Settings.fontSize == Font.SIZE_SMALL) {
-            // Small font size
-            // -> replies are drawn to separate image to be downscaled
-            // -> truncation not needed as the text is already cut off by image borders
-            return getReplyContent();
-        }
-        else {
-            // Larger font size
-            // -> replies are drawn directly on screen
-            // -> needs truncation so the text doesn't draw over the scrollbar
-            int avatarAreaWidth = smallerFont.getHeight() + Fonts.height/3;
+    private RichTextItem getDisplayedReplyContent(int replyAuthorWidth) {
+        int avatarAreaWidth = smallerFont.getHeight() + Fonts.height/3;
 
-            Font font = (message.replyAuthor != null) ? smallerFont : smallerItalicFont;
+        Font font = (message.replyAuthor != null) ? smallerFont : smallerItalicFont;
 
-            int replyContentAvailableWidth =
-                contentWidth - avatarAreaWidth - replyAuthorWidth;
+        int containerWidth = (Settings.fontSize == Font.SIZE_SMALL) ?
+            (contentWidth*4/3) : contentWidth;
 
-            return Util.stringToWidth(getReplyContent(), font, replyContentAvailableWidth);
-        }
+        int replyContentAvailableWidth =
+            containerWidth - avatarAreaWidth - replyAuthorWidth;
+
+        RichTextItem result = new MessageParser(getReplyContent(), font, false).parse();
+        result.recalcSingleLine(replyContentAvailableWidth);
+        return result;
     }
 
     private String getReplyContent() {

@@ -6,14 +6,16 @@ import javax.microedition.lcdui.Font;
 import fi.gtrxac.bluewap.*;
 
 /**
- * An item that lays out and renders RichTextParts (similar to HTML spans, and
- * they can each have different font styles or even entirely custom rendering
- * code, e.g. inline images).
+ * An item that lays out and renders RichTextParts (similar to HTML spans) which
+ * can each have different font styles or even entirely custom rendering code,
+ * e.g. inline images.
  * 
  * Add parts manually using addStringPart() (calculates word wrap) or addPart()
  * (for non-string parts).
  * 
  * This class does not handle HTML/Markdown/etc. parsing.
+ * 
+ * Individual parts are not currently selectable by the user.
  */
 public class RichTextItem extends Item {
     private Vector parts;
@@ -31,18 +33,26 @@ public class RichTextItem extends Item {
     }
 
     public void draw(Graphics g, ListScreen screen, int width, boolean highlighted) {
+        g.setColor(Colors.stringItemText);
         draw(g, highlighted);
     }
 
+    /**
+     * Draw this item at a (x, y) offset relative to the item's top left corner.
+     * 
+     * This is usually what you want to use when drawing a RichTextItem embedded
+     * inside another item.
+     */
     public void draw(Graphics g, boolean highlighted, int x, int y) {
         g.translate(x, y);
         draw(g, highlighted);
         g.translate(-x, -y);
     }
 
+    /**
+     * Draw this item at the item's top left corner.
+     */
     public void draw(Graphics g, boolean highlighted) {
-        g.setColor(Colors.stringItemText);
-
         for (int i = 0; i < calculatedParts.length; i++) {
             if (calculatedParts[i].needsRecalc) {
                 needRecalc();
@@ -60,6 +70,9 @@ public class RichTextItem extends Item {
         }
     }
 
+    /**
+     * Recalculate the layout for this item to be drawn as a multi-line item.
+     */
     public void recalc(int width) {
         calculatedParts = null;
         Vector calculatedPartsVec = new Vector();
@@ -127,6 +140,10 @@ public class RichTextItem extends Item {
         height = y + currLineHeight;
     }
 
+    /**
+     * Recalculate the layout for this item to be drawn as a single-line item.
+     * Everything that surpasses the given width is not rendered.
+     */
     public void recalcSingleLine(int width) {
         calculatedParts = null;
         Vector calculatedPartsVec = new Vector();
@@ -143,6 +160,8 @@ public class RichTextItem extends Item {
             // part is too wide for the available width -> truncate it
             if (part.width > availableWidth) {
                 RichTextPart[] parts = part.breakToWidth(availableWidth);
+                if (parts.length == 0) break;
+
                 part = parts[0];
                 lastPart = true;
             }
@@ -277,6 +296,25 @@ public class RichTextItem extends Item {
             parts.addElement(newPart);
         }
         needRecalc();
+    }
+
+    /**
+     * Get the width of this item.
+     * The item must be recalc'ed at least once to get the width.
+     */
+    public int getWidth() {
+        if (calculatedParts == null) return 0;
+
+        int result = 0;
+
+        for (int i = 0; i < calculatedParts.length; i++) {
+            int thisPartEnd = calculatedParts[i].x + calculatedParts[i].width;
+
+            if (thisPartEnd > result) {
+                result = thisPartEnd;
+            }
+        }
+        return result;
     }
 
     public void printParts() {
