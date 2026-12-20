@@ -14,13 +14,14 @@ public class MessageParser {
 
     private int readOffset;
     private StringBuffer waitingBuffer;
-
+    private boolean mayHaveEmoji;
 
     public MessageParser(Message message) {
         inputContent = message.content;
         inputMentions = message.mentions;
         outputRichText = new RichTextItem();
         waitingBuffer = new StringBuffer();
+        mayHaveEmoji = true;
 
         if (inputContent == null) {
             inputContent = "";
@@ -28,6 +29,16 @@ public class MessageParser {
     }
 
     public RichTextItem parse() {
+        // Optimization: if the text doesn't change when changing charset to
+        // ASCII, then it won't have Unicode emojis, so we don't have to do the
+        // expensive Unicode emoji checks.
+        byte[] utfBytes = Util.stringToBytes(inputContent, "UTF-8");
+        String asciiStr = Util.bytesToString(utfBytes, "US_ASCII");
+
+        if (asciiStr.equals(inputContent)) {
+            mayHaveEmoji = false;
+        }
+
         while (readOffset < inputContent.length()) {
             if (parseEmojiAndMoveCursor()) continue;
             
@@ -67,6 +78,8 @@ public class MessageParser {
      * See if any of the supported default emojis are at the cursor.
      */
     private boolean parseEmojiAndMoveCursor() {
+        if (!mayHaveEmoji) return false;
+
         // We are going in opposite order so that flags are detected as
         // themselves rather than the regional indicators that they consist of,
         // because the regional indicators come first in the emoji list.
@@ -78,7 +91,7 @@ public class MessageParser {
             if (checkString.startsWith(list[i])) {
                 String id = Integer.toString(i);
                 addOutputPart(new RichTextEmojiPart(id));
-                
+
                 readOffset += list[i].length();
                 return true;
             }
