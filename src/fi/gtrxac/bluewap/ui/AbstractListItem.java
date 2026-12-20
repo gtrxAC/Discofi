@@ -33,7 +33,7 @@ public abstract class AbstractListItem extends Item {
         this.object = object;
     }
 
-    public abstract void drawContent(Graphics g, int x, int y, boolean highlighted);
+    public abstract void drawContent(Graphics g, ListScreen screen, int width, boolean highlighted, int x, int y);
 
     public abstract void recalcContent(int contentWidth);
 
@@ -50,7 +50,7 @@ public abstract class AbstractListItem extends Item {
             g.setColor(Colors.listItemText);
         }
 
-        drawContent(g, Fonts.height/4, paddingY, highlighted);
+        drawContent(g, screen, width, highlighted, Fonts.height/4, paddingY);
 
         if (!highlighted) {
             g.setColor(Colors.spacerItem);

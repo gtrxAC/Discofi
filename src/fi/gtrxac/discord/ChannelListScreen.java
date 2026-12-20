@@ -60,8 +60,8 @@ public class ChannelListScreen extends ListScreen implements CommandListener {
     }
 
     public void itemSelected(Item i) {
-        if (i instanceof ListItem) {
-            ListItem li = (ListItem) i;
+        if (i instanceof RichTextListItem) {
+            RichTextListItem li = (RichTextListItem) i;
             Channel channel = (Channel) li.object;
             App.pushScreen(new ChatScreen(channel));
         }
@@ -81,7 +81,11 @@ public class ChannelListScreen extends ListScreen implements CommandListener {
             for (int j = 0; j < category.children.size(); j++) {
                 Channel channel = (Channel) category.children.elementAt(j);
 
-                addItem(new ListItem(channel.getNameForList(), channel));
+                String channelName = channel.getNameForList();
+                MessageParser channelNameParser = new MessageParser(channelName, false);
+                RichTextItem channelNameRichText = channelNameParser.parse();
+
+                addItem(new RichTextListItem(channelNameRichText, channel));
             }
         }
     }

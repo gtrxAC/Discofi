@@ -12,13 +12,15 @@ public class MessageParser {
     private Hashtable inputMentions;
     private RichTextItem outputRichText;
 
+    private boolean parseMentions;
     private int readOffset;
     private StringBuffer waitingBuffer;
     private boolean mayHaveEmoji;
 
-    public MessageParser(Message message) {
-        inputContent = message.content;
-        inputMentions = message.mentions;
+    public MessageParser(String text, boolean parseMentions) {
+        inputContent = text;
+        this.parseMentions = parseMentions;
+        
         outputRichText = new RichTextItem();
         waitingBuffer = new StringBuffer();
         mayHaveEmoji = true;
@@ -26,6 +28,11 @@ public class MessageParser {
         if (inputContent == null) {
             inputContent = "";
         }
+    }
+
+    public MessageParser(Message message) {
+        this(message.content, true);
+        inputMentions = message.mentions;
     }
 
     public RichTextItem parse() {
@@ -44,7 +51,7 @@ public class MessageParser {
             
             char currentChar = inputContent.charAt(readOffset);
 
-            if (currentChar == '<' && parseMentionAndMoveCursor()) {
+            if (parseMentions && currentChar == '<' && parseMentionAndMoveCursor()) {
                 continue;
             }
             else {

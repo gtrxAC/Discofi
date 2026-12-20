@@ -111,6 +111,49 @@ public class RichTextItem extends Item {
             x += part.width;
         }
 
+        recalcPostprocess(width, calculatedPartsVec);
+
+        // height of the item is the height of all accumulated lines
+        height = y + currLineHeight;
+    }
+
+    public void recalcSingleLine(int width) {
+        calculatedParts = null;
+        Vector calculatedPartsVec = new Vector();
+
+        int x = 0;
+        int currLineHeight = 0;
+
+        for (int i = 0; i < parts.size(); i++) {
+            RichTextPart part = (RichTextPart) parts.elementAt(i);
+
+            int availableWidth = width - x;
+            boolean lastPart = false;
+
+            // part is too wide for the available width -> truncate it
+            if (part.width > availableWidth) {
+                RichTextPart[] parts = part.breakToWidth(availableWidth);
+                part = parts[0];
+                lastPart = true;
+            }
+
+            // place this part at the end of the current line
+            part.x = x;
+            part.y = 0;
+            calculatedPartsVec.addElement(part);
+            currLineHeight = Math.max(currLineHeight, part.height);
+
+            if (lastPart) break;
+
+            x += part.width;
+        }
+
+        recalcPostprocess(width, calculatedPartsVec);
+
+        height = currLineHeight;
+    }
+
+    private void recalcPostprocess(int width, Vector calculatedPartsVec) {
         // merge parts
         for (int i = 0; i < calculatedPartsVec.size() - 1; ) {
             RichTextPart currPart = (RichTextPart) calculatedPartsVec.elementAt(i);
@@ -179,9 +222,6 @@ public class RichTextItem extends Item {
                 lineEnd++;
             }
         }
-
-        // height of the item is the height of all accumulated lines
-        height = y + currLineHeight;
     }
 
     /**
