@@ -31,6 +31,16 @@ public class RichTextItem extends Item {
     }
 
     public void draw(Graphics g, ListScreen screen, int width, boolean highlighted) {
+        draw(g, highlighted);
+    }
+
+    public void draw(Graphics g, boolean highlighted, int x, int y) {
+        g.translate(x, y);
+        draw(g, highlighted);
+        g.translate(-x, -y);
+    }
+
+    public void draw(Graphics g, boolean highlighted) {
         g.setColor(Colors.stringItemText);
 
         for (int i = 0; i < calculatedParts.length; i++) {

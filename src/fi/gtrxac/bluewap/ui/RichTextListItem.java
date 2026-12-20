@@ -29,10 +29,8 @@ public class RichTextListItem extends AbstractListItem {
         this.richText = richText;
     }
 
-    public void drawContent(Graphics g, ListScreen screen, int width, boolean highlighted, int x, int y) {
-        g.translate(x, y);
-        richText.draw(g, screen, width, highlighted);
-        g.translate(-x, -y);
+    public void drawContent(Graphics g, boolean highlighted, int x, int y) {
+        richText.draw(g, highlighted, x, y);
     }
 
     public void recalcContent(int contentWidth) {

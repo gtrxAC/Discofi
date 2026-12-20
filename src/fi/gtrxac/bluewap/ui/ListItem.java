@@ -30,7 +30,7 @@ public class ListItem extends AbstractListItem {
         this.text = text;
     }
 
-    public void drawContent(Graphics g, ListScreen screen, int width, boolean highlighted, int x, int y) {
+    public void drawContent(Graphics g, boolean highlighted, int x, int y) {
         g.setFont(Fonts.plain);
         g.drawString(displayText, x, y, 0);
     }

@@ -96,7 +96,7 @@ public class MessageItem extends Item {
         }
 
         // Message content
-        drawMessageContent(g, screen, width, highlighted, textY);
+        drawMessageContent(g, highlighted, textY);
     }
 
     private void drawReplyConnectorLines(Graphics g) {
@@ -184,7 +184,7 @@ public class MessageItem extends Item {
         }
     }
 
-    private void drawMessageContent(Graphics g, ListScreen screen, int width, boolean highlighted, int y) {
+    private void drawMessageContent(Graphics g, boolean highlighted, int y) {
         if (message.isStatus || message.isForwarded) {
             g.setColor(highlighted ? Theme.messageTextStatusSel : Theme.messageTextStatus);
         }
@@ -200,10 +200,7 @@ public class MessageItem extends Item {
         }
 
         g.setFont(Fonts.plain);
-
-        g.translate(contentX, y);
-        richText.draw(g, screen, width, highlighted);
-        g.translate(-contentX, -y);
+        richText.draw(g, highlighted, contentX, y);
     }
 
     // Callback
