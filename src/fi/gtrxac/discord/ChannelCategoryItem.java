@@ -4,28 +4,29 @@ import fi.gtrxac.bluewap.ui.*;
 import javax.microedition.lcdui.Font;
 import javax.microedition.lcdui.Graphics;
 
-public class ChannelCategoryItem extends StringItem {
+public class ChannelCategoryItem extends Item {
+    private String text;
+    private RichTextItem richText;
+
     private static int padding;
 
     public ChannelCategoryItem(String text) {
-        super(text);
+        super(false);
+        this.text = text;
     }
 
     public void draw(Graphics g, ListScreen screen, int width, boolean highlighted) {
         g.setColor(Theme.channelCategoryBackground);
         g.fillRect(0, -screen.itemPadding, width, height + screen.itemPadding*2);
 
-        g.translate(padding, padding);
-        super.draw(g, screen, width - padding*2, highlighted);
-        g.translate(-padding, -padding);
+        g.setColor(Theme.channelCategoryText);
+        richText.draw(g, highlighted, padding, padding);
     }
 
     public void recalc(int width) {
-        setFont(Fonts.bold);
-        setColor(Theme.channelCategoryText);
-        
         padding = Fonts.height/7;
-        super.recalc(width - padding*2);
-        height += padding*2;
+        richText = new MessageParser(text, false).parse();
+        richText.recalcSingleLine(width - padding*2);
+        height = richText.height + padding*2;
     }
 }

@@ -61,7 +61,7 @@ public class Theme extends Colors {
         replyConnectorLines = 0x888888;
         replyUsername = 0x000000;
         replyContent = 0x666666;
-        avatarPlaceholder = 0x666666;
+        avatarPlaceholder = 0x888888;
         mentionBackground = 0xBBDDFF;
         mentionText = 0x445599;
     }
