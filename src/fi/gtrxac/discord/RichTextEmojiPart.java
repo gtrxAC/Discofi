@@ -53,6 +53,10 @@ public class RichTextEmojiPart extends RichTextPart {
         return result;
     }
 
+    public RichTextPart truncateToWidth(int width) {
+        return null;
+    }
+
     /**
      * Determine if this part only consists of whitespace; if it's safe to discard at the beginning/end of lines.
      */

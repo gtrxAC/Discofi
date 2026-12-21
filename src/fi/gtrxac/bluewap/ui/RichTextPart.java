@@ -17,6 +17,16 @@ public abstract class RichTextPart {
     public abstract RichTextPart[] breakToWidth(int width);
 
     /**
+     * Create a truncated version of this part that fits into the given width in
+     * pixels. This is used for single-line rich text.
+     * 
+     * Returns a new part without modifying the existing one.
+     * Generally for text, the part should end with "..."
+     * Returns null if the part cannot be truncated.
+     */
+    public abstract RichTextPart truncateToWidth(int width);
+
+    /**
      * Determine if this part only consists of whitespace; if it's safe to discard at the beginning/end of lines.
      */
     public abstract boolean isWhitespace();

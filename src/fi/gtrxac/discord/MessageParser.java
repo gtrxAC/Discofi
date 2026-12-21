@@ -8,6 +8,14 @@ import java.util.Hashtable;
 import java.io.*;
 import javax.microedition.lcdui.Font;
 
+/**
+ * Parser for converting plaintext to RichTextItem.
+ * 
+ * Handles default (Unicode) emojis by default. If parseMentions is enabled, it
+ * also parses Discord tags for user/channel mentions and custom emojis.
+ * 
+ * Markdown parsing is not yet implemented.
+ */
 public class MessageParser {
     private String inputContent;
     private Hashtable inputMentions;

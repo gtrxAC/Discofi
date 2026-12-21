@@ -315,6 +315,7 @@ public class Util {
         if (font.stringWidth(str) < area) return str;
 
         area -= font.stringWidth("...");
+        if (area < 0) return "";
 		
         // Reduce string length until it fits in the area
         while (font.stringWidth(str) >= area && str.length() > 0) {

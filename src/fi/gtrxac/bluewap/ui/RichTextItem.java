@@ -15,7 +15,7 @@ import fi.gtrxac.bluewap.*;
  * 
  * This class does not handle HTML/Markdown/etc. parsing.
  * 
- * Individual parts are not currently selectable by the user.
+ * Individual parts are not currently highlightable/selectable by the user.
  */
 public class RichTextItem extends Item {
     private Vector parts;
@@ -159,10 +159,8 @@ public class RichTextItem extends Item {
 
             // part is too wide for the available width -> truncate it
             if (part.width > availableWidth) {
-                RichTextPart[] parts = part.breakToWidth(availableWidth);
-                if (parts.length == 0) break;
-
-                part = parts[0];
+                part = part.truncateToWidth(availableWidth);
+                if (part == null) break;
                 lastPart = true;
             }
 

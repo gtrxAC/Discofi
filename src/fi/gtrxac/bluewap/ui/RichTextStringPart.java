@@ -3,6 +3,7 @@ package fi.gtrxac.bluewap.ui;
 import java.util.Vector;
 import javax.microedition.lcdui.Graphics;
 import javax.microedition.lcdui.Font;
+import fi.gtrxac.bluewap.Util;
 
 public class RichTextStringPart extends RichTextPart {
     private String text;
@@ -44,6 +45,10 @@ public class RichTextStringPart extends RichTextPart {
         RichTextPart[] result = new RichTextPart[resultVec.size()];
         resultVec.copyInto(result);
         return result;
+    }
+
+    public RichTextPart truncateToWidth(int width) {
+        return createCopy(Util.stringToWidth(text, font, width));
     }
 
     public RichTextStringPart createCopy(String newText) {
