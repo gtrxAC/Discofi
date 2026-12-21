@@ -132,6 +132,7 @@ public class IconManager implements Runnable {
 
     private Image loadedEmojiSheet;
     private int loadedEmojiSheetNumber;
+    private int workerSleepCounter;
 
     /**
      * Worker thread that handles icon requests.
@@ -169,9 +170,12 @@ public class IconManager implements Runnable {
 
                 // No pending request -> wait a bit and check again
                 if (req == null && emojiReq == null) {
-                    Util.sleep(250);
+                    Util.sleep((workerSleepCounter < 3) ? 40 : 200);
+                    workerSleepCounter++;
                     continue;
                 }
+
+                workerSleepCounter = 0;
 
                 if (req != null) {
                     if (req.targetSize == 0) {
