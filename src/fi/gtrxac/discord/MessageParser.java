@@ -23,14 +23,16 @@ public class MessageParser {
 
     private Font font;
     private boolean parseMentions;
+    private boolean singleLine;
     private int readOffset;
     private StringBuffer waitingBuffer;
     private boolean mayHaveEmoji;
 
-    public MessageParser(String text, Font font, boolean parseMentions) {
+    public MessageParser(String text, Font font, boolean parseMentions, boolean singleLine) {
         inputContent = text;
         this.font = font;
         this.parseMentions = parseMentions;
+        this.singleLine = singleLine;
         
         outputRichText = new RichTextItem();
         waitingBuffer = new StringBuffer();
@@ -41,12 +43,12 @@ public class MessageParser {
         }
     }
 
-    public MessageParser(String text, boolean parseMentions) {
-        this(text, Fonts.plain, parseMentions);
+    public MessageParser(String text, boolean parseMentions, boolean singleLine) {
+        this(text, Fonts.plain, parseMentions, singleLine);
     }
 
-    public MessageParser(Message message) {
-        this(message.content, true);
+    public MessageParser(Message message, boolean singleLine) {
+        this(message.content, true, singleLine);
         inputMentions = message.mentions;
     }
 
@@ -66,7 +68,16 @@ public class MessageParser {
             
             char currentChar = inputContent.charAt(readOffset);
 
-            if (parseMentions && currentChar == '<' && parseMentionAndMoveCursor()) {
+            if (currentChar == '\n') {
+                if (singleLine) {
+                    waitingBuffer.append(' ');
+                }
+                else {
+                    addOutputPart(new RichTextNewlinePart(font));
+                }
+                readOffset++;
+            }
+            else if (parseMentions && currentChar == '<' && parseMentionAndMoveCursor()) {
                 continue;
             }
             else {

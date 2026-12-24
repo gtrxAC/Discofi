@@ -44,7 +44,7 @@ public class MessageItem extends Item {
         }
         else {
             try {
-                richText = new MessageParser(message).parse();
+                richText = new MessageParser(message, false).parse();
             }
             catch (Exception e) {
                 e.printStackTrace();
@@ -281,7 +281,7 @@ public class MessageItem extends Item {
         int timestampWidth = timestampPadding + smallerFont.stringWidth(message.timestamp);
         int authorAvailableWidth = contentWidth - timestampWidth;
 
-        displayedAuthor = new MessageParser(message.author.name, Fonts.bold, false).parse();
+        displayedAuthor = new MessageParser(message.author.name, Fonts.bold, false, true).parse();
         displayedAuthor.recalcSingleLine(authorAvailableWidth);
 
         int authorWidth = displayedAuthor.getWidth();
@@ -307,7 +307,7 @@ public class MessageItem extends Item {
             int replyAuthorRightMargin = Fonts.height/3;
 
             displayedReplyAuthor = new MessageParser(
-                message.replyAuthor.name, smallerBoldFont, false).parse();
+                message.replyAuthor.name, smallerBoldFont, true, true).parse();
 
             displayedReplyAuthor.recalcSingleLine(contentWidth/2);
 
@@ -331,7 +331,7 @@ public class MessageItem extends Item {
         int replyContentAvailableWidth =
             containerWidth - avatarAreaWidth - replyAuthorWidth;
 
-        RichTextItem result = new MessageParser(getReplyContent(), font, false).parse();
+        RichTextItem result = new MessageParser(getReplyContent(), font, false, true).parse();
         result.recalcSingleLine(replyContentAvailableWidth);
         return result;
     }

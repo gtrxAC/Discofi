@@ -80,7 +80,6 @@ public class RichTextItem extends Item {
         int x = 0;
         int y = 0;
         int currLineHeight = 0;
-        int currLineFirstIndex = 0;
 
         for (int i = 0; i < parts.size(); i++) {
             RichTextPart part = (RichTextPart) parts.elementAt(i);
@@ -108,19 +107,16 @@ public class RichTextItem extends Item {
                     x = lastPart.width;
                     currLineHeight = lastPart.height;
                 }
-
-                currLineFirstIndex = calculatedPartsVec.size();
                 continue;
             }
 
             int availableWidth = width - x;
 
-            // 2. part is too wide for the available width -> calculate alignment for this line, and add a new line
-            if (part.width > availableWidth) {
+            // 2. part is too wide for the available width -> add a new line
+            if (part.width > availableWidth || part instanceof RichTextNewlinePart) {
                 x = 0;
                 y += currLineHeight;
                 currLineHeight = 0;
-                currLineFirstIndex = calculatedPartsVec.size();
 
                 // whitespace can be skipped at the start of a line
                 if (part.isWhitespace()) continue;

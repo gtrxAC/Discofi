@@ -25,7 +25,7 @@ public class ChannelCategoryItem extends Item {
 
     public void recalc(int width) {
         padding = Fonts.height/7;
-        richText = new MessageParser(text, Fonts.bold, false).parse();
+        richText = new MessageParser(text, Fonts.bold, false, true).parse();
         richText.recalcSingleLine(width - padding*2);
         height = richText.height + padding*2;
     }

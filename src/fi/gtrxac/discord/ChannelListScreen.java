@@ -82,7 +82,7 @@ public class ChannelListScreen extends ListScreen implements CommandListener {
                 Channel channel = (Channel) category.children.elementAt(j);
 
                 String channelName = channel.getNameForList();
-                MessageParser channelNameParser = new MessageParser(channelName, false);
+                MessageParser channelNameParser = new MessageParser(channelName, false, true);
                 RichTextItem channelNameRichText = channelNameParser.parse();
 
                 addItem(new RichTextListItem(channelNameRichText, channel));
