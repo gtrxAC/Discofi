@@ -77,6 +77,9 @@ public class MessageParser {
                 }
                 readOffset++;
             }
+            else if (parseMentions && currentChar == '@' && parseEveryoneHereMentionAndMoveCursor()) {
+                continue;
+            }
             else if (parseMentions && currentChar == '<' && parseMentionAndMoveCursor()) {
                 continue;
             }
@@ -105,6 +108,22 @@ public class MessageParser {
 
     private boolean addMentionPart(String text) {
         return addOutputPart(new RichTextMentionPart(text));
+    }
+
+    private boolean parseEveryoneHereMentionAndMoveCursor() {
+        return parseEveryoneHereMentionAndMoveCursor("everyone") ||
+            parseEveryoneHereMentionAndMoveCursor("here");
+    }
+
+    private boolean parseEveryoneHereMentionAndMoveCursor(String which) {
+        String after = inputContent.substring(readOffset + 1);
+
+        if (after.startsWith(which)) {
+            addMentionPart("@" + which);
+            readOffset += 1 + which.length();
+            return true;
+        }
+        return false;
     }
 
     /**
